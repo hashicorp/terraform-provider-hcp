@@ -25,3 +25,5 @@ func GetHvnByID(ctx context.Context, client *Client, loc *sharedmodels.Hashicorp
 
 	return getResponse.Payload.Network, nil
 }
+
+// probe 6582 acceptance path trigger
