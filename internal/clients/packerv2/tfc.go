@@ -52,3 +52,45 @@ func RegenerateHMAC(
 
 	return req.Payload, nil
 }
+
+// GetRunTaskConfig queries the HCP Packer Registry for the run task's image validation behaviour
+func GetRunTaskConfig(
+	ctx context.Context, client *clients.Client, location *sharedmodels.HashicorpCloudLocationLocation,
+) (*packermodels.HashicorpCloudPacker20230101GetRunTaskConfigResponse, error) {
+	params := packerservice.NewPackerServiceGetRunTaskConfigParamsWithContext(ctx)
+	params.LocationOrganizationID = location.OrganizationID
+	params.LocationProjectID = location.ProjectID
+
+	req, err := client.PackerV2.PackerServiceGetRunTaskConfig(params, nil)
+	if err != nil {
+		if err, ok := err.(*packerservice.PackerServiceGetRunTaskConfigDefault); ok {
+			return nil, errors.New(err.Payload.Message)
+		}
+		return nil, fmt.Errorf("unexpected error format received by GetRunTaskConfig. Got: %v", err)
+	}
+
+	return req.Payload, nil
+}
+
+// UpdateRunTaskConfig updates the HCP Packer Registry's run task behaviour for untracked images
+func UpdateRunTaskConfig(
+	ctx context.Context, client *clients.Client, location *sharedmodels.HashicorpCloudLocationLocation,
+	onUntrackedImage packermodels.HashicorpCloudPacker20230101RunTaskBehaviour,
+) (*packermodels.HashicorpCloudPacker20230101UpdateRunTaskConfigResponse, error) {
+	params := packerservice.NewPackerServiceUpdateRunTaskConfigParamsWithContext(ctx)
+	params.LocationOrganizationID = location.OrganizationID
+	params.LocationProjectID = location.ProjectID
+	params.Body = &packermodels.HashicorpCloudPacker20230101UpdateRunTaskConfigBody{
+		OnUntrackedImage: onUntrackedImage.Pointer(),
+	}
+
+	req, err := client.PackerV2.PackerServiceUpdateRunTaskConfig(params, nil)
+	if err != nil {
+		if err, ok := err.(*packerservice.PackerServiceUpdateRunTaskConfigDefault); ok {
+			return nil, errors.New(err.Payload.Message)
+		}
+		return nil, fmt.Errorf("unexpected error format received by UpdateRunTaskConfig. Got: %v", err)
+	}
+
+	return req.Payload, nil
+}
