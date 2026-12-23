@@ -45,19 +45,19 @@ func TestAcc_Packer_RunTaskConfigResource(t *testing.T) {
 				t.Fatalf("failed to get run task config before test: %v", err)
 			}
 			originalBehaviour = res.OnUntrackedImage
+			t.Cleanup(func() {
+				// UNSET cannot be restored because the API ignores it in updates.
+				if originalBehaviour == nil || *originalBehaviour == packermodels.HashicorpCloudPacker20230101RunTaskBehaviourUNSET {
+					return
+				}
+				if _, err := packerv2.UpdateRunTaskConfig(context.Background(), acctest.HCPClients(t), sdkLoc, *originalBehaviour); err != nil {
+					t.Errorf("failed to restore run task config after test: %v", err)
+				}
+			})
 		},
 		CheckDestroy: func(state *terraform.State) error {
 			// Destroying the resource must leave the behaviour unchanged.
-			if err := testAccCheckRunTaskConfigAPI(t, sdkLoc, "FAIL")(state); err != nil {
-				return err
-			}
-			// Restore the original value.
-			// UNSET cannot be restored because the API ignores it in updates.
-			if originalBehaviour == nil || *originalBehaviour == packermodels.HashicorpCloudPacker20230101RunTaskBehaviourUNSET {
-				return nil
-			}
-			_, err := packerv2.UpdateRunTaskConfig(context.Background(), acctest.HCPClients(t), sdkLoc, *originalBehaviour)
-			return err
+			return testAccCheckRunTaskConfigAPI(t, sdkLoc, "FAIL")(state)
 		},
 		Steps: []resource.TestStep{
 			{ // Check that only WARN and FAIL are accepted
