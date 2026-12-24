@@ -64,7 +64,8 @@ func GetRunTaskConfig(
 	req, err := client.PackerV2.PackerServiceGetRunTaskConfig(params, nil)
 	if err != nil {
 		if err, ok := err.(*packerservice.PackerServiceGetRunTaskConfigDefault); ok {
-			return nil, errors.New(err.Payload.Message)
+			// Wrap the error so callers can still check the response status code
+			return nil, fmt.Errorf("%s: %w", err.Payload.Message, err)
 		}
 		return nil, fmt.Errorf("unexpected error format received by GetRunTaskConfig. Got: %v", err)
 	}

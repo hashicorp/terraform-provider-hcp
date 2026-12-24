@@ -163,6 +163,11 @@ func (r *resourcePackerRunTaskConfig) Read(ctx context.Context, req resource.Rea
 	}
 	res, err := packerv2.GetRunTaskConfig(ctx, r.client, loc)
 	if err != nil {
+		if clients.IsResponseCodeNotFound(err) {
+			// The registry no longer exists, so remove the resource from state.
+			resp.State.RemoveResource(ctx)
+			return
+		}
 		resp.Diagnostics.AddError("Error retrieving run task config", err.Error())
 		return
 	}
